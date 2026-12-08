@@ -1764,11 +1764,6 @@ test('filterGeminiModels restricts Free accounts to gemini-auto on both createPr
     ['gemini-app/gemini-auto', 'anthropic/claude-sonnet'],
   );
 
-  // Pro keeps every gemini-app model except gemini-carbon (Google AI Ultra only); unknown credentials keep all of them
-  assert.deepEqual(
-    filterGeminiModels(MODELS, { type: 'oauth', subscriptionTier: 'pro' }).map((m) => m.id),
-    ['gemini-neon', 'gemini-hydrogen', 'gemini-flash-lite', 'gemini-auto'],
-  );
   assert.deepEqual(
     filterGeminiModels(MODELS, undefined).map((m) => m.id),
     ['gemini-neon', 'gemini-carbon', 'gemini-hydrogen', 'gemini-flash-lite', 'gemini-auto'],
@@ -1797,7 +1792,7 @@ test('filterGeminiModels restricts Free accounts to gemini-auto on both createPr
   );
 });
 
-test('Pi registers gemini-carbon with Neon-equivalent metadata and hides it from Free, Plus and Pro accounts only', () => {
+test('Pi registers gemini-carbon with Neon-equivalent metadata and hides it from Free and Plus accounts only', () => {
   const ids = MODELS.map((m) => m.id);
   assert.deepEqual(ids, ['gemini-neon', 'gemini-carbon', 'gemini-hydrogen', 'gemini-flash-lite', 'gemini-auto']);
   const carbon = MODELS.find((m) => m.id === 'gemini-carbon');
@@ -1819,11 +1814,9 @@ test('Pi registers gemini-carbon with Neon-equivalent metadata and hides it from
   const allIds = mixed.map((m) => `${m.provider}/${m.id}`);
   const withoutOwnCarbon = allIds.filter((id) => id !== 'gemini-app/gemini-carbon');
   // Only the gemini-app Carbon is hidden; a same-named model from another provider is left alone.
-  for (const tier of ['plus', 'pro']) {
-    assert.deepEqual(listed({ type: 'oauth', subscriptionTier: tier }), withoutOwnCarbon, `tier ${tier}`);
-  }
+  assert.deepEqual(listed({ type: 'oauth', subscriptionTier: 'plus' }), withoutOwnCarbon);
   assert.deepEqual(listed({ type: 'oauth', subscriptionTier: 'free' }), ['gemini-app/gemini-auto', 'other-provider/gemini-carbon']);
-  for (const tier of ['ultra', 'ultra_neon', 'unknown', undefined]) {
+  for (const tier of ['pro', 'ultra', 'ultra_neon', 'unknown', undefined]) {
     assert.deepEqual(listed({ type: 'oauth', subscriptionTier: tier }), allIds, `tier ${tier}`);
   }
   // Non-OAuth credentials carry no verified tier, so nothing is hidden.
